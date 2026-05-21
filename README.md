@@ -216,3 +216,5 @@ MIT — Free to use for learning and portfolio projects.
 ## Author
 
 Built as a fresher-level full stack portfolio project demonstrating Flask, SQLite, AI integration, and modern frontend UI.
+
+**Author:** [GARIMELLASURYADEEP](https://github.com/GARIMELLASURYADEEP)
