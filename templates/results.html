@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Results - InterviewAI{% endblock %}
+
+{% block layout %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-mic-fill"></i>
+            <span>InterviewAI</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard.home') }}" class="nav-item">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+            <a href="{{ url_for('interview.new_interview') }}" class="nav-item">
+                <i class="bi bi-play-circle-fill"></i> New Interview
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header fade-in">
+            <div>
+                <h1>Interview Results</h1>
+                <p class="text-muted">
+                    {{ report.interview.category }} · {{ report.interview.difficulty }}
+                </p>
+            </div>
+            <div>
+                <a href="{{ url_for('interview.download_pdf', interview_id=report.interview.id) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-download"></i> Download PDF
+                </a>
+                <a href="{{ url_for('interview.new_interview') }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat"></i> New Interview
+                </a>
+            </div>
+        </header>
+
+        <!-- Overall score card -->
+        <div class="result-summary fade-in">
+            <div class="result-score-circle">
+                <span class="big-score">{{ "%.1f"|format(report.interview.total_score or 0) }}</span>
+                <small>/10</small>
+            </div>
+            <div>
+                <h3>Overall Performance</h3>
+                <p class="text-muted">Based on {{ report.questions|length }} questions evaluated by AI</p>
+            </div>
+        </div>
+
+        <!-- Per-question results -->
+        {% for q in report.questions %}
+        <div class="dashboard-card result-card fade-in mb-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="badge bg-secondary">{{ q.question_type }}</span>
+                {% if q.score is not none %}
+                <span class="score-badge">{{ "%.1f"|format(q.score) }}/10</span>
+                {% endif %}
+            </div>
+            <h5 class="mt-2">{{ q.question_text }}</h5>
+
+            <div class="mt-3 p-3 answer-box">
+                <strong>Your Answer:</strong>
+                <p>{{ q.user_answer or 'No answer provided' }}</p>
+                {% if q.time_taken %}
+                <small class="text-muted">Time taken: {{ q.time_taken }} seconds</small>
+                {% endif %}
+            </div>
+
+            {% if q.feedback %}
+            <div class="row mt-3 g-3">
+                <div class="col-md-12">
+                    <p><strong>Feedback:</strong> {{ q.feedback }}</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="feedback-box strengths">
+                        <h6><i class="bi bi-check-circle"></i> Strengths</h6>
+                        <p>{{ q.strengths }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feedback-box weaknesses">
+                        <h6><i class="bi bi-exclamation-circle"></i> Weaknesses</h6>
+                        <p>{{ q.weaknesses }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feedback-box suggestions">
+                        <h6><i class="bi bi-lightbulb"></i> Suggestions</h6>
+                        <p>{{ q.suggestions }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </main>
+</div>
+{% endblock %}

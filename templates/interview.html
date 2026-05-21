@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Interview - InterviewAI{% endblock %}
+
+{% block layout %}
+<div class="app-layout interview-layout">
+    <main class="main-content full-width">
+        <!-- Interview header -->
+        <div class="interview-header fade-in">
+            <div>
+                <span class="badge bg-primary">{{ interview.category }}</span>
+                <span class="badge bg-secondary">{{ interview.difficulty }}</span>
+                <h2 class="mt-2">Mock Interview Session</h2>
+            </div>
+            <div class="interview-meta">
+                <div class="timer-box" id="questionTimer">
+                    <i class="bi bi-clock"></i>
+                    <span id="timerDisplay">02:00</span>
+                </div>
+                <div class="progress-info">
+                    Question <span id="currentQ">1</span> of <span id="totalQ">{{ questions|length }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="interview-progress mb-4">
+            <div class="progress">
+                <div class="progress-bar" id="interviewProgressBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question card -->
+        <div class="dashboard-card question-card fade-in" id="questionCard">
+            <div class="question-type-badge" id="questionType">technical</div>
+            <h4 id="questionText">Loading question...</h4>
+
+            <div class="answer-section mt-4">
+                <label class="form-label">Your Answer</label>
+                <textarea id="answerInput" class="form-control" rows="6" placeholder="Type your answer here..."></textarea>
+
+                <div class="answer-actions mt-3">
+                    <button type="button" class="btn btn-outline-light" id="voiceBtn" title="Voice input">
+                        <i class="bi bi-mic-fill"></i> Voice Input
+                    </button>
+                    <button type="button" class="btn btn-outline-info btn-sm" id="followupBtn">
+                        <i class="bi bi-chat-dots"></i> Get Follow-up
+                    </button>
+                    <span id="voiceStatus" class="text-muted small ms-2"></span>
+                </div>
+            </div>
+
+            <!-- Evaluation feedback (shown after submit) -->
+            <div id="feedbackPanel" class="feedback-panel d-none mt-4">
+                <div class="score-display">
+                    <span class="score-label">Score</span>
+                    <span class="score-value" id="scoreValue">0</span><span>/10</span>
+                </div>
+                <p id="feedbackText" class="mt-2"></p>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <h6 class="text-success"><i class="bi bi-check-circle"></i> Strengths</h6>
+                        <p id="strengthsText" class="small"></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-warning"><i class="bi bi-exclamation-circle"></i> Weaknesses</h6>
+                        <p id="weaknessesText" class="small"></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-info"><i class="bi bi-lightbulb"></i> Suggestions</h6>
+                        <p id="suggestionsText" class="small"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-actions mt-4">
+                <button type="button" class="btn btn-primary btn-lg" id="submitBtn">
+                    <i class="bi bi-send"></i> Submit Answer
+                </button>
+                <button type="button" class="btn btn-success btn-lg d-none" id="nextBtn">
+                    Next Question <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Follow-up question panel -->
+        <div id="followupPanel" class="dashboard-card mt-3 d-none fade-in">
+            <h6><i class="bi bi-arrow-return-right"></i> AI Follow-up Question</h6>
+            <p id="followupText"></p>
+        </div>
+    </main>
+</div>
+
+<!-- Pass data to JavaScript -->
+<script>
+    const INTERVIEW_DATA = {
+        interviewId: {{ interview.id }},
+        category: "{{ interview.category }}",
+        difficulty: "{{ interview.difficulty }}",
+        questions: {{ questions | tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

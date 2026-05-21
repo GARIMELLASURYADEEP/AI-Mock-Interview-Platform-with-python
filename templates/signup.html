@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign Up - InterviewAI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block layout %}
+<div class="auth-wrapper">
+    <div class="auth-card fade-in">
+        <div class="text-center mb-4">
+            <div class="brand-icon"><i class="bi bi-person-plus-fill"></i></div>
+            <h2>Create Account</h2>
+            <p class="text-muted">Start practicing interviews today</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.signup') }}">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required minlength="6">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="confirm_password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Create Account</button>
+        </form>
+
+        <p class="text-center mt-4 text-muted">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - InterviewAI{% endblock %}
+
+{% block layout %}
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-mic-fill"></i>
+            <span>InterviewAI</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard.home') }}" class="nav-item active">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+            <a href="{{ url_for('interview.new_interview') }}" class="nav-item">
+                <i class="bi bi-play-circle-fill"></i> New Interview
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </nav>
+        <div class="sidebar-user">
+            <i class="bi bi-person-circle"></i>
+            <span>{{ username }}</span>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <header class="page-header fade-in">
+            <div>
+                <h1>Welcome, {{ username }}!</h1>
+                <p class="text-muted">Track your interview progress and improve your skills</p>
+            </div>
+            <a href="{{ url_for('interview.new_interview') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Start Interview
+            </a>
+        </header>
+
+        <!-- Stats cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4 fade-in">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary"><i class="bi bi-journal-check"></i></div>
+                    <div>
+                        <p class="stat-label">Total Interviews</p>
+                        <h3>{{ stats.total_interviews }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 fade-in delay-1">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success"><i class="bi bi-graph-up"></i></div>
+                    <div>
+                        <p class="stat-label">Average Score</p>
+                        <h3>{{ stats.overall_avg }}/10</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 fade-in delay-2">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning"><i class="bi bi-trophy"></i></div>
+                    <div>
+                        <p class="stat-label">Best Score</p>
+                        <h3>{{ stats.best_score }}/10</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Progress chart area -->
+            <div class="col-lg-8">
+                <div class="dashboard-card fade-in">
+                    <h5><i class="bi bi-bar-chart-fill"></i> Score Progress</h5>
+                    <div id="scoreChart" class="chart-container">
+                        {% if stats.trend %}
+                        {% for item in stats.trend %}
+                        <div class="chart-bar-wrapper">
+                            <div class="chart-bar" style="height: {{ (item.avg_score * 10)|int }}%">
+                                <span class="chart-value">{{ item.avg_score }}</span>
+                            </div>
+                            <small>{{ item.category[:8] }}...</small>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted text-center py-4">Complete interviews to see your progress chart</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Recent interviews -->
+                <div class="dashboard-card fade-in mt-4">
+                    <h5><i class="bi bi-clock-history"></i> Recent Interviews</h5>
+                    {% if history %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Difficulty</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in history %}
+                                <tr>
+                                    <td>{{ item.category }}</td>
+                                    <td><span class="badge bg-secondary">{{ item.difficulty }}</span></td>
+                                    <td>
+                                        {% if item.final_avg %}
+                                        {{ "%.1f"|format(item.final_avg) }}/10
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if item.status == 'completed' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if item.status == 'completed' %}
+                                        <a href="{{ url_for('interview.results', interview_id=item.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                        {% else %}
+                                        <a href="{{ url_for('interview.take_interview', interview_id=item.id) }}" class="btn btn-sm btn-primary">Continue</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No interviews yet. Start your first mock interview!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Categories sidebar -->
+            <div class="col-lg-4">
+                <div class="dashboard-card fade-in">
+                    <h5><i class="bi bi-folder-fill"></i> Categories</h5>
+                    <ul class="category-list">
+                        {% for cat in categories %}
+                        <li><i class="bi bi-chevron-right"></i> {{ cat }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="dashboard-card fade-in mt-4">
+                    <h5><i class="bi bi-pie-chart-fill"></i> Performance by Category</h5>
+                    {% if stats.categories %}
+                    {% for cat in stats.categories %}
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <small>{{ cat.category }}</small>
+                            <small>{{ "%.1f"|format(cat.avg) }}/10</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ (cat.avg * 10)|int }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted small">Complete interviews to see category breakdown</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
