@@ -1,1 +1,2 @@
 # AI-Mock-Interview-Platform-with-python
+AI-powered mock interview and skill evaluation platform that dynamically generates technical and HR interview questions using OpenRouter DeepSeek AI. The system evaluates user answers, provides scores, feedback, strengths, weaknesses, and improvement suggestions through an interactive modern dashboard. Built using Python Flask, SQLite, HTML, CSS, JavaScript, and Bootstrap.
